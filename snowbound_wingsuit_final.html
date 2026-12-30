@@ -145,9 +145,9 @@ const keys={};addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);});
 function reset(){
- speed=0;altitude=3200;score=0;worldZ=0;playerX=0;playerY=5;flight=false;paused=false;gameOver=false;steer=0;boost=0;dragon.visible=false;toastTimer=0;
+ speed=0;altitude=3200;score=0;worldZ=0;playerX=0;playerY=5;flight=started;paused=false;gameOver=false;steer=0;boost=0;dragon.visible=false;toastTimer=0;
  document.querySelector('#toast').style.opacity=0;document.querySelector('#score').textContent='0 / 8';
- document.querySelector('#status').textContent='收集金色风环 · 探索雪山峡谷';
+ document.querySelector('#status').textContent=started?'重新出发 · 收集金色风环':'收集金色风环 · 探索雪山峡谷';
  rings.forEach((r,i)=>{r.position.z=-180-i*205;r.visible=true;});
 }
 document.querySelector('#launch').onclick=()=>{
@@ -160,6 +160,8 @@ function dragonPath(t){return new THREE.Vector3(150+Math.sin(t*.19)*230,95+Math.
 const clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+ // Pause must freeze every simulation update, not only the flight physics.
+ if(started&&paused){renderer.render(scene,camera);return;}
  if(started&&!paused&&!gameOver){
   if(flight){
     const dive=keys.arrowdown, climb=keys.arrowup;
