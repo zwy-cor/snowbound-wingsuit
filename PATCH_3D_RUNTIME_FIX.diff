@@ -1,0 +1,14 @@
+--- a/snowbound_wingsuit_final.html
++++ b/snowbound_wingsuit_final.html
+@@
+-let started=false,flight=false, speed=0, altitude=3200, score=0, steer=0,pitch=0,roll=0,worldZ=0,playerX=0,playerY=5,toastTimer=0;
++let started=false,flight=false,paused=false,gameOver=false,boost=0,audioCtx=null, speed=0, altitude=3200, score=0, steer=0,pitch=0,roll=0,worldZ=0,playerX=0,playerY=5,toastTimer=0;
+@@
+- if(e.key.toLowerCase()==='p'&&started&&!gameOver){paused=!paused;document.querySelector('#status').textContent=paused?'已暂停 · 按 P 继续':'收集金色风环 · 探索雪山峡谷';}
++ if(e.key.toLowerCase()==='p'&&!e.repeat&&started&&!gameOver){paused=!paused;document.querySelector('#status').textContent=paused?'已暂停 · 按 P 继续':'收集金色风环 · 探索雪山峡谷';}
+@@
+- speed=0;altitude=3200;score=0;worldZ=0;playerX=0;playerY=5;flight=false;paused=false;gameOver=false;steer=0;boost=0;nearDragon=false;dragon.visible=false;toastTimer=0;
++ speed=0;altitude=3200;score=0;worldZ=0;playerX=0;playerY=5;flight=false;paused=false;gameOver=false;steer=0;boost=0;dragon.visible=false;toastTimer=0;
+@@
+ addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
++addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);});
