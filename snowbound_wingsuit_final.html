@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>雪山·御风者 | Snowbound</title>
+<style>
+:root{--ice:#bdeeff;--gold:#ffd58a}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071626;color:#fff;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif}
+canvas{display:block}
+#overlay{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(4,18,34,.55),transparent 26%,transparent 65%,rgba(4,15,29,.48))}
+#top{position:absolute;top:22px;left:26px;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 2px 12px #001}
+#top strong{font-size:14px;font-weight:700;color:#e9f8ff}#top small{display:block;font-size:9px;opacity:.65;margin-top:6px;letter-spacing:.3em}
+#hud{position:absolute;top:20px;right:24px;display:flex;gap:10px}
+.panel{background:rgba(5,20,36,.42);border:1px solid rgba(195,235,255,.22);backdrop-filter:blur(12px);border-radius:12px;padding:10px 14px;min-width:92px}
+.panel label{display:block;font-size:9px;letter-spacing:.18em;color:#a9c7d8}.panel b{display:block;font-size:20px;font-weight:500;margin-top:3px}
+#center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border:1px solid rgba(255,255,255,.7);border-radius:50%;opacity:.55}
+#mission{position:absolute;left:26px;bottom:26px;max-width:280px}
+#mission .eyebrow{font-size:9px;letter-spacing:.25em;color:var(--gold);margin-bottom:8px}
+#mission h1{font-family:Georgia,serif;font-size:clamp(24px,3vw,38px);font-weight:400;letter-spacing:.04em;margin:0 0 8px;text-shadow:0 3px 18px #001}
+#mission p{font-size:12px;line-height:1.7;color:#d1e4ee;margin:0;max-width:270px}
+#controls{position:absolute;right:24px;bottom:24px;text-align:right;font-size:10px;line-height:1.9;color:#c3dce8;letter-spacing:.05em}
+kbd{font:inherit;border:1px solid rgba(220,245,255,.35);border-radius:4px;padding:2px 6px;background:rgba(5,20,36,.45);color:white}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(3,15,28,.38),rgba(3,15,28,.76));z-index:5;pointer-events:auto}
+.card{width:min(560px,calc(100% - 36px));padding:38px 38px 30px;border:1px solid rgba(205,238,255,.28);background:rgba(5,20,36,.55);backdrop-filter:blur(18px);border-radius:18px;box-shadow:0 30px 100px #0008;text-align:center}
+.kicker{font-size:10px;letter-spacing:.36em;color:var(--gold)}
+.card h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(38px,8vw,62px);line-height:1.05;margin:18px 0 12px}
+.card p{color:#c6dce8;font-size:13px;line-height:1.8;margin:0 auto 22px;max-width:410px}
+#launch{border:1px solid rgba(255,226,174,.7);background:linear-gradient(135deg,#f5d69b,#c18b54);color:#152333;border-radius:99px;padding:13px 32px;font-weight:700;letter-spacing:.16em;cursor:pointer;box-shadow:0 8px 28px #d9a96b44}
+.note{font-size:10px!important;color:#91aebd!important;margin-top:18px!important}
+#toast{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-family:Georgia,serif;font-size:clamp(20px,4vw,32px);letter-spacing:.08em;color:#fff3d8;text-shadow:0 2px 24px #000;opacity:0;transition:opacity .5s}
+#mobile{display:none;position:absolute;bottom:20px;left:50%;transform:translateX(-50%);gap:18px}
+#mobile button{pointer-events:auto;width:54px;height:54px;border-radius:50%;border:1px solid #d8f2ff66;background:#071d32aa;color:white;font-size:20px}
+@media(max-width:700px){#top{top:14px;left:14px}#hud{top:12px;right:12px;gap:5px}.panel{min-width:67px;padding:7px 9px}.panel b{font-size:16px}#mission{left:14px;bottom:92px}#controls{display:none}#mobile{display:flex}.card{padding:30px 22px}}
+</style>
+</head>
+<body>
+<div id="overlay">
+  <div id="top"><strong>SNOWBOUND</strong><small>WINGSUIT EXPEDITION · 01</small></div>
+  <div id="hud">
+    <div class="panel"><label>速度 · SPEED</label><b><span id="speed">0</span><small style="font-size:10px"> km/h</small></b></div>
+    <div class="panel"><label>高度 · ALTITUDE</label><b><span id="alt">3,200</span><small style="font-size:10px"> m</small></b></div>
+    <div class="panel"><label>风环 · RINGS</label><b id="score">0 / 8</b></div>
+  </div>
+  <div id="center"></div>
+  <div id="mission"><div class="eyebrow">THE HIGH SILENCE · FREE FLIGHT</div><h1>穿越云海</h1><p>从雪峰跃下，展开飞行服。顺着山脊与风的方向，寻找云层深处的古老身影。俯冲可加速，拉升可减速；收集金色风环，探索更远的山谷。</p></div>
+  <div id="controls"><kbd>←</kbd> <kbd>→</kbd> 转向　 <kbd>↑</kbd> 拉升　 <kbd>↓</kbd> 俯冲<br><kbd>空格</kbd> 起飞　 <kbd>P</kbd> 暂停　 <kbd>R</kbd> 重新开始</div>
+  <div id="toast">云层之上 · 龙影现身</div>
+  <div id="status" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:10px;letter-spacing:.16em;color:#d8edf7;text-shadow:0 2px 10px #001;white-space:nowrap">收集金色风环 · 探索雪山峡谷</div>
+  <div id="pauseHint" style="position:absolute;top:82px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.14em;color:#d5e9f3;opacity:.7">P 暂停</div>
+  <div id="mobile"><button id="left">←</button><button id="up">↑</button><button id="down">↓</button><button id="right">→</button></div>
+</div>
+<div id="start"><div class="card"><div class="kicker">AN IMMERSIVE WINGSUIT JOURNEY</div><h1>雪山·御风者</h1><p>在世界之巅，成为风的一部分。穿越冰峰、云海与失落的天空。巨龙只在云间自由游弋——它不属于任何人。</p><button id="launch">开始飞行</button><p class="note">电脑键盘体验最佳 · ← → 转向 · ↑ 拉升 · ↓ 俯冲 · 空格起飞 · P 暂停</p></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bc5df);
+scene.fog=new THREE.FogExp2(0xa9c9da,0.00042);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,9000);
+camera.position.set(0,9,28);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdff4ff,0x46586a,2.0));
+const sun=new THREE.DirectionalLight(0xffedcf,2.7);sun.position.set(-500,900,400);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const fill=new THREE.DirectionalLight(0x9dcfff,1.1);fill.position.set(500,200,-500);scene.add(fill);
+
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const snow=mat(0xeaf4f7,.94),ice=mat(0x9fb9ca,.9),rock=mat(0x354b5c,1),suit=mat(0x182d40,.68),orange=mat(0xd9823d,.65),dark=mat(0x091521,.55);
+const mountainGroup=new THREE.Group();scene.add(mountainGroup);
+function seeded(i){let x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function mountain(x,z,h,rad){
+ const g=new THREE.Group();g.position.set(x,0,z);
+ const geo=new THREE.ConeGeometry(rad,h,7,5);const p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){let y=p.getY(i),xx=p.getX(i),zz=p.getZ(i);if(y>h*.12){let n=seeded(i+Math.round(x+z));p.setXYZ(i,xx*(.88+n*.26),y+(n-.5)*h*.10,zz*(.88+n*.26));}}
+ geo.computeVertexNormals();
+ const mesh=new THREE.Mesh(geo,rock);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(rad*.52,h*.58,7,3),snow);cap.position.y=h*.32;cap.castShadow=true;g.add(cap);
+ const ridge=new THREE.Mesh(new THREE.ConeGeometry(rad*.28,h*.42,5,2),ice);ridge.position.set(-rad*.12,h*.28,rad*.05);ridge.rotation.y=.3;g.add(ridge);
+ mountainGroup.add(g);return g;
+}
+for(let z=-120;z>-2200;z-=125){
+ for(let j=0;j<7;j++){let x=(j-3)*145+(seeded(j+Math.abs(z))-.5)*65;let h=250+seeded(j*8+Math.abs(z)) * 380;mountain(x,z,h,90+seeded(j+z)*80);}
+}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000),mat(0xb8d1df));floor.rotation.x=-Math.PI/2;floor.position.y=-140;floor.position.z=-900;scene.add(floor);
+
+const cloudMat=new THREE.MeshStandardMaterial({color:0xf1f8fb,transparent:true,opacity:.52,roughness:1,depthWrite:false});
+const clouds=[];
+for(let i=0;i<125;i++){let group=new THREE.Group();let x=(seeded(i)-.5)*1500,y=-25+seeded(i+8)*210,z=-100-seeded(i+4)*1900;
+ for(let k=0;k<5;k++){let s=new THREE.Mesh(new THREE.SphereGeometry(28+seeded(i*7+k)*34,10,8),cloudMat);s.position.set((k-2)*28,seeded(k+i)*17,seeded(k+i*3)*30);s.scale.y=.42;s.material=cloudMat;group.add(s);}
+ group.position.set(x,y,z);scene.add(group);clouds.push(group);
+}
+
+const player=new THREE.Group();scene.add(player);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.58,1.55,5,10),suit);torso.rotation.x=Math.PI/2;torso.castShadow=true;player.add(torso);
+const helmet=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),dark);helmet.position.set(0,.05,1.08);helmet.scale.set(1,.9,1.05);player.add(helmet);
+const visor=new THREE.Mesh(new THREE.SphereGeometry(.34,12,8),mat(0x8bc5dc,.2,.45));visor.position.set(0,.08,1.35);visor.scale.set(1,.75,.42);player.add(visor);
+function limb(a,b,r,material){let d=new THREE.Vector3().subVectors(b,a);let m=new THREE.Mesh(new THREE.CylinderGeometry(r*.72,r,d.length(),8),material);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;player.add(m);}
+limb(new THREE.Vector3(-.35,0,.45),new THREE.Vector3(-1.9,.03,-.12),.18,suit);
+limb(new THREE.Vector3(.35,0,.45),new THREE.Vector3(1.9,.03,-.12),.18,suit);
+limb(new THREE.Vector3(-.25,0,-.65),new THREE.Vector3(-.45,0,-2.05),.23,suit);
+limb(new THREE.Vector3(.25,0,-.65),new THREE.Vector3(.45,0,-2.05),.23,suit);
+const wingGeo=new THREE.BufferGeometry();wingGeo.setAttribute('position',new THREE.Float32BufferAttribute([-0.35,0,.4,-2.1,.02,-.12,-.45,-.02,-1.05,.35,0,.4,.45,-.02,-1.05,2.1,.02,-.12],3));wingGeo.setIndex([0,1,2,3,4,5]);wingGeo.computeVertexNormals();
+const wing=new THREE.Mesh(wingGeo,new THREE.MeshStandardMaterial({color:0xc65d32,side:THREE.DoubleSide,roughness:.75}));player.add(wing);
+const pack=new THREE.Mesh(new THREE.BoxGeometry(.7,.75,.42),orange);pack.position.set(0,.05,-.25);player.add(pack);
+
+const dragon=new THREE.Group();scene.add(dragon);
+const dragonMat=mat(0x315b59,.55,.18),bellyMat=mat(0xb68b55,.8),hornMat=mat(0xd9c69b,.6);
+const segments=[];
+for(let i=0;i<24;i++){let t=i/23;let radius=.72*(1-t*.72);let s=new THREE.Mesh(new THREE.SphereGeometry(radius,12,9),i>15?bellyMat:dragonMat);s.scale.set(1,1,1.65);dragon.add(s);segments.push(s);}
+const head=new THREE.Group();dragon.add(head);
+const skull=new THREE.Mesh(new THREE.SphereGeometry(.95,16,12),dragonMat);skull.scale.set(1.25,.8,1.25);head.add(skull);
+const snout=new THREE.Mesh(new THREE.ConeGeometry(.48,1.3,10),dragonMat);snout.rotation.x=-Math.PI/2;snout.position.z=1.05;head.add(snout);
+for(let side of [-1,1]){let horn=new THREE.Mesh(new THREE.ConeGeometry(.17,.95,8),hornMat);horn.position.set(side*.58,.65,-.25);horn.rotation.z=side*-.45;head.add(horn);let whisk=new THREE.Mesh(new THREE.CylinderGeometry(.025,.01,1.2,6),hornMat);whisk.position.set(side*1.0,-.1,.8);whisk.rotation.z=side*.5;head.add(whisk);}
+const finMat=mat(0x8eaa92,.7);
+for(let i=4;i<19;i+=3){let fin=new THREE.Mesh(new THREE.ConeGeometry(.38,.95,5),finMat);fin.position.y=.75;fin.rotation.z=Math.PI;segments[i].add(fin);}
+dragon.scale.setScalar(1.5);dragon.visible=false;
+
+const snowParticles = new THREE.Group(); scene.add(snowParticles);
+const particleGeo = new THREE.BufferGeometry();
+const particlePositions = new Float32Array(420 * 3);
+for (let i=0;i<420;i++) {
+  particlePositions[i*3]=(seeded(i+80)-.5)*260;
+  particlePositions[i*3+1]=(seeded(i+180)-.5)*150;
+  particlePositions[i*3+2]=-seeded(i+280)*900;
+}
+particleGeo.setAttribute('position',new THREE.BufferAttribute(particlePositions,3));
+const particleMat=new THREE.PointsMaterial({color:0xe8f7ff,size:1.15,transparent:true,opacity:.58,sizeAttenuation:true});
+const snowPoints=new THREE.Points(particleGeo,particleMat);snowParticles.add(snowPoints);
+
+const rings=[];const ringMat=new THREE.MeshBasicMaterial({color:0xffd58a,transparent:true,opacity:.85});
+for(let i=0;i<8;i++){let ring=new THREE.Mesh(new THREE.TorusGeometry(8,.22,8,48),ringMat);ring.position.set((seeded(i)-.5)*90,10+seeded(i+10)*25,-180-i*205);ring.rotation.y=(seeded(i+20)-.5)*.6;scene.add(ring);rings.push(ring);}
+
+let started=false,flight=false,paused=false,gameOver=false,boost=0,audioCtx=null, speed=0, altitude=3200, score=0, steer=0,pitch=0,roll=0,worldZ=0,playerX=0,playerY=5,toastTimer=0;
+const keys={};addEventListener('keydown',e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.code==='Space'){e.preventDefault();if(started&&!gameOver){flight=true;}}
+ if(e.key.toLowerCase()==='r')reset();
+ if(e.key.toLowerCase()==='p'&&!e.repeat&&started&&!gameOver){paused=!paused;document.querySelector('#status').textContent=paused?'已暂停 · 按 P 继续':'收集金色风环 · 探索雪山峡谷';}
+});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);});
+function reset(){
+ speed=0;altitude=3200;score=0;worldZ=0;playerX=0;playerY=5;flight=false;paused=false;gameOver=false;steer=0;boost=0;dragon.visible=false;toastTimer=0;
+ document.querySelector('#toast').style.opacity=0;document.querySelector('#score').textContent='0 / 8';
+ document.querySelector('#status').textContent='收集金色风环 · 探索雪山峡谷';
+ rings.forEach((r,i)=>{r.position.z=-180-i*205;r.visible=true;});
+}
+document.querySelector('#launch').onclick=()=>{
+ document.querySelector('#start').style.display='none';started=true;flight=true;
+ try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+};
+function bindHold(id,key){let el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false));}
+bindHold('left','arrowleft');bindHold('right','arrowright');bindHold('up','arrowup');bindHold('down','arrowdown');
+function dragonPath(t){return new THREE.Vector3(150+Math.sin(t*.19)*230,95+Math.sin(t*.31)*35,-650-Math.cos(t*.13)*260);}
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+ if(started&&!paused&&!gameOver){
+  if(flight){
+    const dive=keys.arrowdown, climb=keys.arrowup;
+    const targetSpeed=dive?255:climb?112:178;
+    speed=THREE.MathUtils.lerp(speed,targetSpeed,dt*.7);
+    playerX+=((keys.arrowright?1:0)-(keys.arrowleft?1:0))*dt*(speed*.18);
+    playerX=THREE.MathUtils.clamp(playerX,-145,145);
+    playerY+=((climb?1:0)-(dive?1:0))*dt*15;
+    playerY=THREE.MathUtils.clamp(playerY,-18,90);
+    worldZ-=speed*dt*.78;
+    altitude=Math.max(500,3200+playerY*8+worldZ*.055);
+    boost=THREE.MathUtils.lerp(boost,dive?1:0,dt*2);
+  }
+  else speed=THREE.MathUtils.lerp(speed,0,dt*2);
+ }
+ player.position.set(playerX,playerY,0);
+ let targetRoll=((keys.arrowright?1:0)-(keys.arrowleft?1:0))*.5;roll=THREE.MathUtils.lerp(roll,targetRoll,dt*3);pitch=THREE.MathUtils.lerp(pitch,((keys.arrowup?1:0)-(keys.arrowdown?1:0))*.2,dt*2);
+ player.rotation.set(pitch,0,-roll);
+ camera.position.lerp(new THREE.Vector3(playerX*.38,playerY+10+boost*2,30+boost*4),dt*2.3);
+ camera.fov=THREE.MathUtils.lerp(camera.fov,68+boost*7,dt*2);camera.updateProjectionMatrix();
+ camera.lookAt(playerX*.6,playerY-2,-42);
+ const pp=particleGeo.attributes.position;
+ for(let i=0;i<pp.count;i++){let z=pp.getZ(i)+speed*dt*(.55+boost*.9);if(z>24)z=-900;pp.setZ(i,z);}
+ pp.needsUpdate=true;particleMat.opacity=.35+boost*.3;
+ mountainGroup.position.z=(worldZ%125);
+ clouds.forEach((c,i)=>{c.position.z+=speed*dt*.20;if(c.position.z>100)c.position.z=-1900;});
+ rings.forEach((r,i)=>{if(flight){r.position.z+=speed*dt*.78;if(r.position.z>8&&r.visible){if(Math.abs(r.position.x-playerX)<12&&Math.abs(r.position.y-playerY)<12){
+ score++;document.querySelector('#score').textContent=score+' / 8';
+ document.querySelector('#status').textContent=score===8?'风环全部收集 · 继续探索自由天空':'风环 '+score+' / 8 · 漂亮的穿越！';
+ if(audioCtx){try{let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(660,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(990,audioCtx.currentTime+.16);g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.28);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.29);}catch(e){}}
+ }r.visible=false;}if(r.position.z>150){r.position.z=-180-i*205;r.position.x=(seeded(i+Math.floor(t/30))-.5)*90;r.visible=true;}}});
+ if(flight&&(Math.abs(playerX)>132||playerY<-13)){
+   document.querySelector('#status').textContent=playerY<-13?'警告：高度过低，拉升！':'注意：靠近山壁，向峡谷中央转向！';
+ }
+ if(flight&&altitude<=500){
+   gameOver=true;flight=false;speed=0;
+   document.querySelector('#toast').textContent='飞行结束 · 按 R 再次出发';
+   document.querySelector('#toast').style.opacity=1;
+   document.querySelector('#status').textContent='已抵达低空边界 · 按 R 重新开始';
+ }
+ if(started&&!paused&&worldZ<-260){
+  dragon.visible=true;
+  let pos=dragonPath(t);
+  pos.x += Math.sin(t*.07)*110;
+  dragon.position.lerp(pos,dt*.5);
+  dragon.rotation.y=Math.sin(t*.22)*.45;
+  dragon.rotation.z=Math.sin(t*.35)*.08;
+  segments.forEach((s,i)=>{let q=i/23;s.position.set(Math.sin(t*1.3-q*2.8)*10*q,Math.sin(t*1.1-q*3)*4*q,-i*4.8);s.rotation.z=Math.sin(t*1.3-q*2.8)*.16;});head.position.copy(segments[0].position).add(new THREE.Vector3(0,0,5));head.rotation.y=Math.sin(t*.8)*.22;
+  if(toastTimer===0){document.querySelector('#toast').textContent='云层之上 · 龙影现身';document.querySelector('#toast').style.opacity=1;toastTimer=1;}
+ }
+ if(toastTimer>0){toastTimer+=dt;if(toastTimer>5){document.querySelector('#toast').style.opacity=0;toastTimer=-1;}}
+ document.querySelector('#speed').textContent=Math.round(speed);document.querySelector('#alt').textContent=Math.round(altitude).toLocaleString('en-US');
+ camera.rotation.z=THREE.MathUtils.lerp(camera.rotation.z,-roll*.08,dt*2);
+ renderer.render(scene,camera);
+}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body></html>
