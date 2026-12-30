@@ -16,7 +16,9 @@
 - 从 reset 删除未使用的 `nearDragon=false`。
 - P 键增加 `!e.repeat`，避免长按时连续切换暂停状态。
 - 增加 window blur 时清空按键状态，防止切出窗口后方向键持续生效。
-- 修正后再次运行 Node.js 模块语法检查，通过。
+- 复查发现暂停时人物/摄像机/雪粒子仍继续更新，已增加暂停帧提前返回，暂停现在冻结整个场景模拟。
+- R 重开原先会把 flight 设为 false，需再按空格才继续；已改为游戏开始后按 R 立即重新起飞。
+- 修正后再次运行 Node.js 模块语法检查，通过（静态语法检查不替代浏览器验收）。
 
 ## 施工队只需完成最后呈现与实测
 1. 从仓库 main 下载 `snowbound_wingsuit_final.html`，在用户 Mac 的 Safari 和 Chrome 打开。
@@ -31,6 +33,7 @@
 - README 状态同步提交：`dbac5ea63bf77224bfbccfab347d472930e58010`
 
 ## 文件指纹
-- 修正后 3D HTML SHA-256：`a2be456dbbe3e4f094d3485eaed69a55c33c4280580f99df06886ebb3dc30579`
-- 修正后 HTML：19,731 bytes
-- Node.js v22 模块语法检查通过；浏览器验收状态仍为 NOT TESTED。
+- 当前 GitHub 主文件 blob SHA：`225aacb402eedc4f9330a1b0d2746ac2f4f93f52`
+- 最近一次代码修复提交：`ba4b71e99a8a9121e479e7bef699bcaf0552cab1`
+- 本次上传文件内容与早先本地副本并非字节完全相同，因此不再沿用早先本地文件的 SHA-256/字节数作为 GitHub 文件指纹。
+- Node.js v22 模块语法检查曾对前一版通过；最新改动仍需再跑语法检查并由 Safari/Chrome 实机验收。
