@@ -2,13 +2,15 @@
 
 独立网页游戏项目。核心目标：第三人称飞行体验、雪山与云海场景、自由游动的巨龙、方向控制、暂停与重新开始。
 
-## 当前源文件版本
-- `snowbound_wingsuit_final.html`：此前最终 3D 版本，依赖 Three.js CDN；本轮优先排查白屏/加载失败。
-- `snowbound_wingsuit_fixed.html`：此前 Canvas 替代实现，不代表用户同意放弃 3D 目标。
-- `snowbound_wingsuit_v2.html`、`snowbound_wingsuit.html`：早期版本，仅供排查。
+## 当前主版本
+- `snowbound_wingsuit_final.html`：已上传的修正后 3D 主版本，使用 Three.js 0.160.0（jsDelivr CDN）。
+- `PATCH_3D_RUNTIME_FIX.diff`：本轮状态变量、暂停按键和窗口失焦修复补丁。
+- `CODE_AUDIT.md`：独立代码审查、已知问题与测试状态。
+- `QA_HANDOFF.md`：Safari / Chrome 验收清单。
+- Canvas 版本如后续上传，只能作为 fallback/reference，不能擅自替代 3D 主版本。
 
-## 状态
-尚未完成 Safari / Chrome 真浏览器验收。静态语法检查不能作为运行通过的证据。
+## 当前状态
+3D HTML 已进入 main。完成了 Node.js 模块语法检查；P/R 状态变量修复已包含在文件中。**Safari / Chrome 真浏览器验收仍待施工队在用户 Mac 上完成**，目前不得宣称完全可玩或已通过实机测试。
 
 ## 验收
 1. 页面打开并显示开始界面，无白屏。
@@ -19,4 +21,4 @@
 6. Safari 与 Chrome 分别通过。
 7. 提交浏览器/系统版本、控制台错误、网络失败请求、关键截图及逐项 PASS/FAIL。
 
-修改边界：只修复加载、初始化和核心操作问题；不得擅自改变第三人称、电影感雪山飞行、自由游动巨龙等目标。若需降级渲染方案，先征求项目所有者同意。
+修改边界：保持第三人称、电影感雪山飞行、自由游动巨龙等目标。若需降级渲染方案，先征求项目所有者同意。
